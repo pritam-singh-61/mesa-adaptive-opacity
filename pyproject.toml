@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mesa-adaptive-opacity"
+version = "0.1.0"
+description = "Rebuild MESA low-temperature opacity tables during a run as the surface composition changes"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Pritam Singh"}]
+requires-python = ">=3.9"
+dependencies = [
+	"numpy>=1.24",
+	"pandas>=2.0",
+	"pyyaml",
+	"agbtools @ git+https://github.com/pritam-singh-61/agbtools@v0.1.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/pritam-singh-61/mesa-adaptive-opacity"
+Issues = "https://github.com/pritam-singh-61/mesa-adaptive-opacity/issues"
+
+[project.scripts]
+update-opacities = "adaptive_opacity.pipeline:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

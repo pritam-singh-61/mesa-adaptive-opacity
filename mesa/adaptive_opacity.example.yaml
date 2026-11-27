@@ -1,0 +1,14 @@
+# Settings for update-opacities (from mesa-adaptive-opacity). rn and re run it after
+# run_star_extras has asked for new low-temperature tables.
+
+# log eps of every element in the mixture the opacity tables are made for (csv: Z,log_eps)
+reference_mixture: reference_mixture.csv
+
+builder:
+  type: command
+  # the program that makes a full set of lowT tables (MESA format) for a composition;
+  # {composition} and {out} are replaced by the composition file and the output folder
+  command: python3 ~/opacity_backend/build.py {composition} {out}
+
+tables: custom_opacities            # where kap_lowT_prefix points (rn and re link it)
+cache_patterns: ['lowT_atop*.bin']  # MESA's binary copies of the tables, removed after a rebuild
