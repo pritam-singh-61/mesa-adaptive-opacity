@@ -15,6 +15,14 @@ import shutil
 import subprocess
 
 
+def quote(text):
+	"""Quotes one path for the shell: cmd.exe on Windows (it does not read single quotes),
+	the POSIX shell elsewhere."""
+	if os.name == 'nt':
+		return subprocess.list2cmdline([text])
+	return shlex.quote(text)
+
+
 class CommandBuilder:
 	"""Runs a command that turns a composition file into tables.
 
@@ -33,7 +41,7 @@ class CommandBuilder:
 		os.makedirs(out_dir, exist_ok=True)
 		for f in glob.glob(os.path.join(out_dir, self.pattern)):
 			os.remove(f)
-		cmd = self.command.format(composition=shlex.quote(composition_file), out=shlex.quote(out_dir))
+		cmd = self.command.format(composition=quote(composition_file), out=quote(out_dir))
 		print(f'Building tables: {cmd}', flush=True)
 		status = subprocess.call(cmd, shell=True)
 		if status != 0:

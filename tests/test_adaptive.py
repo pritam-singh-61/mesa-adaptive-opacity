@@ -1,9 +1,10 @@
 import os
+import sys
 
 import numpy as np
 import pytest
 
-from adaptive_opacity.builders import CommandBuilder, NearestBuilder, composition_co
+from adaptive_opacity.builders import CommandBuilder, NearestBuilder, composition_co, quote
 from adaptive_opacity.composition import (ATOMIC_WEIGHTS, build_normalized_abundances,
 										  load_mixture, read_surface_composition,
 										  write_composition)
@@ -94,10 +95,11 @@ def test_command(tmp_path):
 	"""Runs CommandBuilder with a small script."""
 	script = tmp_path / 'make.py'
 	script.write_text('import sys, os\nopen(os.path.join(sys.argv[2], "lowT_z0.02_x0.7.data"), "w").write("x")\n')
-	b = CommandBuilder(f'python3 {script} {{composition}} {{out}}')
+	py = quote(sys.executable)
+	b = CommandBuilder(f'{py} {quote(str(script))} {{composition}} {{out}}')
 	assert b.build(str(tmp_path / 'c.csv'), str(tmp_path / 'built')) == 1
 	with pytest.raises(RuntimeError):
-		CommandBuilder('python3 -c "pass"').build('c.csv', str(tmp_path / 'empty'))
+		CommandBuilder(f'{py} -c "pass"').build('c.csv', str(tmp_path / 'empty'))
 
 
 def test_partial_set(tmp_path):
