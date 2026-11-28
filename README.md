@@ -27,13 +27,43 @@ Any program that makes tables for a given composition can be the builder (`Comma
 pip install git+https://github.com/pritam-singh-61/mesa-adaptive-opacity
 ```
 
-In the MESA work folder:
+### Work folder setup
+
+The commands run from the MESA work folder, the folder that holds `rn`, `re` and the inlists, and every path in `adaptive_opacity.yaml` is relative to it. A set-up run looks like this (files marked * are made by the run):
+
+```
+work_folder/
+  rn, re                    end with the lines of mesa/rn_snippet.sh; re is the script the restart calls
+  inlist_TPAGB              x_logical_ctrl(3) = .true.
+  inlist_common             kap_lowT_prefix = 'my_tables/lowT_atop' (see below)
+  adaptive_opacity.yaml     copy of mesa/adaptive_opacity.example.yaml, filled in
+  reference_mixture.csv     columns Z and log_eps, for the mixture your tables are made for
+  custom_opacities/         the tables in use (lowT_*.data); the first set must already be here
+  photos/                   MESA photos, needed to restart
+  src/run_star_extras.f90   with the pieces of mesa/adaptive_tables.f90 added
+  src/surface_composition.txt *   written by run_star_extras when it asks for new tables
+  LOGS/opacity_trigger_active.flag *     exists only while a rebuild is requested
+  LOGS/opacity_trigger_log.txt *         one line per request: model, age, C/O of the tables in use, new C/O
+  LOGS/last_compiled_co.txt *            C/O of the tables in use, read by run_star_extras at a restart
+  LOGS/composition_for_tables.csv *      composition handed to the builder
+  table_build/ *            the builder's output, copied to custom_opacities/ when complete
+```
+
+MESA reads low-temperature tables from `$MESA_DIR/data/kap_data/<kap_lowT_prefix>`. To have it read `custom_opacities`, `rn` and `re` of the thesis runs make a link in `kap_data` that points to the work folder's `custom_opacities`, and `kap_lowT_prefix` names the link:
+
+```
+ln -sfn "$PWD/custom_opacities" "$MESA_DIR/data/kap_data/my_tables"
+```
+
+The thesis folders do this per grid point so that runs in parallel do not share tables (`rn` and `re` in [tpagb-lowT-opacity](https://github.com/pritam-singh-61/tpagb-lowT-opacity) under `mesa/atop_adaptive`). The inlist also lists the X and Z values of the table set (`user_kap_lowT_Xs`, `user_kap_lowT_Zs`), and the builder has to write exactly that set.
+
+To set it up:
 
 1. Add the pieces in `mesa/adaptive_tables.f90` to `run_star_extras.f90` and set `x_logical_ctrl(3) = .true.` in the TP-AGB inlist.
-2. Point `kap_lowT_prefix` at a folder of your own tables (`custom_opacities`), and add the lines in `mesa/rn_snippet.sh` to the end of `rn` and `re`.
-3. Copy `mesa/adaptive_opacity.example.yaml` to `adaptive_opacity.yaml` and fill in the reference mixture (a csv with the columns `Z` and `log_eps`, for the mixture your tables are made for) and the builder.
+2. Make the link and set `kap_lowT_prefix` as above, put a first set of tables in `custom_opacities`, and add the lines in `mesa/rn_snippet.sh` to the end of `rn` and `re`.
+3. Copy `mesa/adaptive_opacity.example.yaml` to `adaptive_opacity.yaml` and fill in the reference mixture and the builder.
 
-The complete setup used for the thesis grid is in [tpagb-lowT-opacity](https://github.com/pritam-singh-61/tpagb-lowT-opacity) under `mesa/atop_adaptive`.
+The complete set-up used for the thesis grid is in [tpagb-lowT-opacity](https://github.com/pritam-singh-61/tpagb-lowT-opacity) under `mesa/atop_adaptive`.
 
 `adaptive_opacity.trigger.replay` applies the trigger rule to the C/O column of a history file, to see how many rebuilds other window lengths or thresholds would give before running anything:
 

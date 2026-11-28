@@ -27,7 +27,7 @@ class CommandBuilder:
 	"""Runs a command that turns a composition file into tables.
 
 	command may contain {composition} and {out}, which are replaced by the composition file
-	and the output folder, e.g. 'python3 ~/opacity/build.py {composition} {out}'.
+	and the output folder, e.g. 'python3 /path/to/your_opacity_code.py {composition} {out}'.
 	"""
 
 	def __init__(self, command, pattern='*.data'):
